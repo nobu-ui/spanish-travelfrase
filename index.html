@@ -5,6 +5,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;bac
 .answer-main{max-height:none !important;overflow:visible !important;overflow-y:visible !important}
 #answer,.card > #answer{max-height:none !important;overflow:visible !important}
 .explanation{overflow-y:auto !important;-webkit-overflow-scrolling:touch}
+/* iPhone Safari: prevent double-tap zoom on interactive controls, while retaining pinch zoom and answer scrolling. */
+button, select, .btn, [role="button"] {
+  touch-action: manipulation;
+}
 </style>
 <style id="spain-theme">
 :root{
