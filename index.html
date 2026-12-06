@@ -438,6 +438,16 @@ function chunksForPhrase(item){
   const cleanPart=x=>String(x).replace(/^[¿¡\s]+|[?!.！。\s]+$/g,'').trim();
   let m; // Declare before any phrase-specific match uses it.
   // Fine-grained semantic groups: keep Japanese natural while matching each colored group to Spanish.
+  if(esClean==='Puede recomendarme un restaurante') return mk(
+    ['おすすめの','レストランは','ありますか'],
+    ['Puede','recomendarme','un restaurante'],
+    '<em>Puede</em> は丁寧に「〜してもらえますか」と尋ねる形、<em>recomendarme</em> は「私におすすめする」、<em>un restaurante</em> は「レストランを」です。日本語では「おすすめのレストランはありますか」と言うので、語順は異なりますが同じ色の線で意味を対応させています。',
+    [1,2,0],[0,1,2]);
+  if(esClean==='Nos puede hacer una foto') return mk(
+    ['写真を','撮って','もらえますか'],
+    ['Nos puede','hacer','una foto'],
+    '<em>una foto</em>＝「写真を」、<em>hacer</em>＝「撮って（写真を撮る）」、<em>Nos puede</em>＝「私たちのために〜してもらえますか」。<em>Nos</em> は「私たちに／私たちのために」、<em>puede</em> は丁寧な依頼の「できますか」を表します。日本語とスペイン語で語順が違うため、下線の色で対応を示しています。',
+    [2,1,0],[2,1,0]);
   if(esClean==='Tiene la carta en inglés') return mk(
     ['英語の','メニューは','ありますか'],
     ['Tiene','la carta','en inglés'],
@@ -676,8 +686,8 @@ function chunksForPhrase(item){
   }
   // Subject + state / action sentences.
   if((m=esClean.match(/^(Este vuelo|Este tren|Este autobús) (.+)$/i))){
-    const first=jpClean.match(/^この便|^この電車|^このバス/)?.[0]||'これ';
-    const rest=jpClean.replace(/^この便|^この電車|^このバス/,'').replace(/^は/,'').trim();
+    const first=jpClean.match(/^(?:この便|この電車|このバス)は?/)?.[0]||'これ';
+    const rest=jpClean.slice(first.length).trim();
     return mk([first,rest],[m[1],cleanPart(m[2])],'「este」は「この」。名詞と一緒に「este vuelo（この便）」のようなひとまとまりで覚えます。');
   }
   if((m=esClean.match(/^(La habitación|El aire acondicionado|La calefacción|La recepción|El desayuno|La cuenta|La propina) (.+)$/i))){
@@ -696,6 +706,46 @@ function chunksForPhrase(item){
   // Fallback: when a reliable correspondence cannot be established, use one whole-phrase line rather than misleading word-by-word lines.
   return mk([jpClean],[esClean],'下線は一語ずつの直訳ではなく、意味のまとまりを示しています。冠詞などは後ろの名詞と一緒に覚え、日本語と語順が異なるところはフレーズ全体の意味で捉えましょう。');
 }
+
+// v1.5 semantic underline alignment improvements. Keep the original words intact.
+const originalChunksForPhraseV15 = chunksForPhrase;
+const semanticLineFixesV15 = {"No hablo español.":[["スペイン語は","分かりません"],[1,0],["No hablo","español"],[0,1]],"¿Qué recomienda?":[["おすすめは","何ですか"],[1,0],["Qué","recomienda"],[0,1]],"Esto, por favor":[["これを","ください"],[0,1],["Esto","por favor"],[0,1]],"La cuenta, por favor":[["お会計を","お願いします"],[0,1],["La cuenta","por favor"],[0,1]],"¿De dónde sale este vuelo?":[["この便は","どこから出ますか"],[1,0],["De dónde sale","este vuelo"],[0,1]],"Tenemos una reserva":[["予約","しています"],[1,0],["Tenemos","una reserva"],[0,1]],"Tengo una reserva a nombre de Suzuki":[["鈴木という名前で","予約しています"],[1,0],["Tengo una reserva","a nombre de Suzuki"],[0,1]],"Quiero hacer el check-in":[["チェックイン","したいです"],[1,0],["Quiero","hacer el check-in"],[0,1]],"Quiero hacer el check-out":[["チェックアウト","したいです"],[1,0],["Quiero","hacer el check-out"],[0,1]],"¿Cuál es el número de la habitación?":[["部屋は","何号室ですか"],[1,0],["Cuál es","el número de la habitación"],[0,1]],"¿Cuál es la contraseña del Wi-Fi?":[["Wi-Fiの","パスワードを","教えてください"],[2,1,0],["Cuál es","la contraseña","del Wi-Fi"],[0,1,2]],"¿Podemos hacer el check-out más tarde?":[["遅く","チェックアウトできますか"],[1,0],["Podemos hacer el check-out","más tarde"],[0,1]],"No hay agua caliente":[["お湯が","出ません"],[1,0],["No","hay agua caliente"],[0,1]],"¿Puede traerme más toallas?":[["タオルを追加で","もらえますか"],[1,0],["Puede traerme","más toallas"],[0,1]],"No necesitamos limpieza":[["掃除は","不要です"],[1,0],["No","necesitamos limpieza"],[0,1]],"¿Puede llamar a un taxi?":[["タクシーを","呼んでもらえますか"],[1,0],["Puede llamar","a un taxi"],[0,1]],"¿Cuántos minutos hay hasta la estación andando?":[["駅まで歩いて","何分ですか"],[1,0],["Cuántos minutos hay","hasta la estación andando"],[0,1]],"No tenemos reserva":[["予約してい","ません"],[1,0],["No","tenemos reserva"],[0,1]],"¿Me puede enseñar esto?":[["これを","見せてください"],[1,0],["Me puede enseñar","esto"],[0,1]],"¿Tiene algo más barato?":[["もう少し安い","ものは","ありますか"],[2,1,0],["Tiene","algo","más barato"],[0,1,2]],"¿Está de oferta?":[["セール","ですか"],[1,0],["Está","de oferta"],[0,1]],"¿Puedo pagar con tarjeta?":[["カードは","使えますか"],[1,0],["Puedo pagar","con tarjeta"],[0,1]],"¿Aceptan yenes japoneses?":[["日本円は","使えますか"],[1,0],["Aceptan","yenes japoneses"],[0,1]],"¿Está hecho en España?":[["これは","スペイン製ですか"],[0,1],["Está hecho","en España"],[0,1]],"¿Cuánto tarda?":[["何分","かかりますか"],[0,1],["Cuánto","tarda"],[0,1]],"¿Cuándo pasa el próximo autobús?":[["次のバスは","いつですか"],[1,0],["Cuándo pasa","el próximo autobús"],[0,1]],"¿Cuánto tardamos aproximadamente?":[["何分くらい","かかりますか"],[0,1],["Cuánto","tardamos aproximadamente"],[0,1]],"¿Por dónde tengo que ir?":[["どちらへ","行けばいいですか"],[0,1],["Por dónde","tengo que ir"],[0,1]],"¿Me puede dar un mapa?":[["地図を","もらえますか"],[1,0],["Me puede dar","un mapa"],[0,1]],"¿Es necesario reservar?":[["予約が","必要ですか"],[1,0],["Es necesario","reservar"],[0,1]],"¿Me he perdido?":[["道に迷いました"],[0],["Me he perdido"],[0]],"Me he perdido":[["道に迷いました"],[0],["Me he perdido"],[0]],"No entiendo.":[["わかり","ません"],[1,0],["No","entiendo"],[0,1]],"Me llamo Taro Suzuki.":[["私の名前は","鈴木太郎です"],[0,1],["Me llamo","Taro Suzuki"],[0,1]]};
+chunksForPhrase = function(item){
+  const jp=String(item.ja||'').trim().replace(/[？?。.!！]+$/g,'');
+  const es=String(item.es||'').trim();
+  const makeExplicit=(j,jColors,e,eColors,note='')=>({
+    ja:j.map((t,i)=>({t,c:jColors[i]})),
+    es:e.map((t,i)=>({t,c:eColors[i]})),
+    note,jaSuffix:(String(item.ja||'').match(/[？?。.!！]+$/)||[''])[0]
+  });
+  const dedicated=semanticLineFixesV15[es];
+  if(dedicated && dedicated[0].join('')===jp){
+    const parts=makeExplicit(...dedicated);
+    // Important: word-by-word explanations remain based on the original card.
+    parts.note=originalChunksForPhraseV15(item).note;
+    return parts;
+  }
+  let parts=originalChunksForPhraseV15(item);
+  // A polite request: the を particle belongs with the noun, not with ください / お願いします.
+  if(/,?\s*por favor[.!]?$/i.test(es) && /(をください|をお願いします)$/.test(jp)){
+    const jEnd=jp.endsWith('ください')?'ください':'お願いします';
+    const jObject=jp.slice(0,-jEnd.length);
+    const esPlain=es.replace(/^[¿¡]+|[?.!]+$/g,'').replace(/,?\s*por favor$/i,'').trim();
+    return makeExplicit([jObject,jEnd],[0,1],[esPlain,'por favor'],[0,1],parts.note);
+  }
+  const alignedJa=alignUnderlinedParts(parts.ja,item.ja,false);
+  const alignedEs=alignUnderlinedParts(parts.es,item.es,true);
+  const jColors=new Set(alignedJa.map(x=>x.c));
+  const eColors=new Set(alignedEs.map(x=>x.c));
+  // Some older guidance fragments paraphrase the card. Avoid a misleading link:
+  // prefer a single matching meaning unit on BOTH sides if no reliable segmentation exists.
+  if(jColors.size!==eColors.size || [...jColors].some(c=>!eColors.has(c))){
+     const spanishContent=es.replace(/^[¿¡]+|[?!.！]+$/g,'').trim();
+     return makeExplicit([jp],[0],[spanishContent],[0],parts.note);
+  }
+  return parts;
+};
+
 // Align existing meaning groups to the *original* phrase. Preserve every character.
 // Older phrase-specific hints sometimes paraphrase the Japanese or change word order;
 // never show their paraphrase in place of the actual question.
